@@ -16,7 +16,7 @@ import { billingPlans, clauses, contracts, vendors } from "./schema";
  */
 async function main() {
   const db = getDb();
-  const pdfPath = path.join("samples", "contract-clean.pdf");
+  const pdfPath = "samples/contract-clean.pdf";
   const pages = await extractPdfPages(new Uint8Array(await fs.readFile(path.join(process.cwd(), pdfPath))));
   const { clauses: rows } = splitClauses(pages);
   const terms = TermsSchema.parse(

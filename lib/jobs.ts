@@ -66,7 +66,7 @@ export async function processExtraction(jobId: string, contractId: string): Prom
 
     const pdfPath = path.isAbsolute(contract.pdfPath)
       ? contract.pdfPath
-      : path.join(process.cwd(), contract.pdfPath);
+      : path.join(process.cwd(), ...contract.pdfPath.replace(/\\/g, "/").split("/"));
     const pages = await extractPdfPages(new Uint8Array(await fs.readFile(pdfPath)));
     if (pages.length === 0) throw new Error("PDF contains no readable text");
     const { clauses: rawClauses, strategy } = splitClauses(pages);

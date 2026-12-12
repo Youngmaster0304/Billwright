@@ -15,7 +15,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     if (!contract?.pdfPath) throw new ApiError(404, "PDF not found");
     const resolvedPath = path.isAbsolute(contract.pdfPath)
       ? contract.pdfPath
-      : path.join(process.cwd(), contract.pdfPath);
+      : path.join(process.cwd(), ...contract.pdfPath.replace(/\\/g, "/").split("/"));
     const data = await fs.readFile(resolvedPath);
     return new Response(new Uint8Array(data), {
       headers: {
