@@ -109,6 +109,26 @@ its output. Without the CLI, the app still records invoice state from the
 simulation and from the polling reconciler; the `/vendor/events` feed shows both
 webhook deliveries and local reconciliation events.
 
+## Credit grants and meter uniqueness (verified live, Dec 2026)
+
+- Credit grant `amount.monetary.value` is in **minor units** (cents): $1,000 of
+  prepaid credit is `value: 100000`, not `1000`.
+- A credit grant is not represented as an invoice discount on this API version:
+  `total_discount_amounts` stays empty. The applied amount appears in
+  `total_pretax_credit_amounts` and as the gap between the line sum and
+  `invoice.total`. The simulator derives the `credit` line from that gap so the
+  line always reconciles with the charged total.
+- Because the simulation clock starts at real "now", grant expiry is shifted by
+  the contract-relative validity duration (12 months from the simulated start);
+  using the contract's calendar `valid_to` directly made the grant already
+  expired in simulation.
+- Meter `event_name`s are account-global and remain active after a test clock is
+  deleted, and meter-event `identifier`s must be unique per run. Both are
+  namespaced by test clock id (`meterEventName` in `lib/stripe/provision.ts` is
+  the single source of truth).
+- Idempotency keys are likewise scoped to the test clock, since each run freezes
+  a new clock with different parameters under the same contract/version.
+
 ## How to launch for real
 
 1. Use a Stripe **test-mode** secret key (`sk_test_...`). The app refuses live keys.

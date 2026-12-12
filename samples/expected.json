@@ -1,0 +1,21 @@
+{
+  "currency": "usd",
+  "invoices": [
+    {
+      "index": 1,
+      "total_cents": 200000
+    },
+    {
+      "index": 2,
+      "total_cents": 200000
+    },
+    {
+      "index": 3,
+      "total_cents": 400000
+    },
+    {
+      "index": 4,
+      "total_cents": 571000
+    }
+  ]
+}
