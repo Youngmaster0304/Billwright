@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HeaderNav } from "@/components/HeaderNav";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -52,17 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <span className="text-base font-semibold tracking-tight">Billwright</span>
                 <span className="hidden text-xs text-muted sm:inline">Contract → verified Stripe billing</span>
               </Link>
-              <nav className="flex items-center gap-1" aria-label="Main">
-                <Link className="nav-link" href="/vendor/contracts">
-                  Contracts
-                </Link>
-                <Link className="nav-link" href="/vendor/disputes">
-                  Disputes
-                </Link>
-                <Link className="nav-link" href="/vendor/events">
-                  Events
-                </Link>
-              </nav>
+              <HeaderNav />
             </div>
           </header>
           <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">{children}</main>
