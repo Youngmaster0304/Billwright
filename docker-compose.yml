@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: billwright-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: billwright
+      POSTGRES_PASSWORD: billwright
+      POSTGRES_DB: billwright
+    ports:
+      - "5433:5432"
+    volumes:
+      - billwright_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U billwright -d billwright"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  billwright_pgdata:

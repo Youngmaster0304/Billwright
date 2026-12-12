@@ -1,0 +1,82 @@
+{
+  "customer_name": "Helios Retail GmbH",
+  "vendor_name": "Northwind Analytics, Inc.",
+  "currency": "usd",
+  "start_date": "2026-01-01",
+  "term_months": 12,
+  "payment_terms_days": 30,
+  "platform_fee_phases": [
+    {
+      "from_month": 1,
+      "to_month": 2,
+      "monthly_cents": 200000,
+      "source": {
+        "clause_label": "3. Platform Fee",
+        "page": 1,
+        "quote": "Customer shall pay a platform fee of $2,000 per month for the first two months of the Term"
+      }
+    },
+    {
+      "from_month": 3,
+      "to_month": null,
+      "monthly_cents": 400000,
+      "source": {
+        "clause_label": "3. Platform Fee",
+        "page": 1,
+        "quote": "increasing to $4,000 per month from month three onward for the remainder of the Term"
+      }
+    }
+  ],
+  "meters": [
+    {
+      "key": "api_calls",
+      "display_name": "API calls",
+      "unit_label": "calls",
+      "tiers": [
+        {
+          "up_to": 100000,
+          "unit_price_cents_decimal": "0.4",
+          "source": {
+            "clause_label": "4. Usage Fees",
+            "page": 2,
+            "quote": "first 100,000 API calls at $0.004 per call"
+          }
+        },
+        {
+          "up_to": 500000,
+          "unit_price_cents_decimal": "0.3",
+          "source": {
+            "clause_label": "4. Usage Fees",
+            "page": 2,
+            "quote": "the next 400,000 API calls at $0.003 per call"
+          }
+        },
+        {
+          "up_to": null,
+          "unit_price_cents_decimal": "0.2",
+          "source": {
+            "clause_label": "4. Usage Fees",
+            "page": 2,
+            "quote": "all API calls above 500,000 at $0.002 per call"
+          }
+        }
+      ],
+      "source": {
+        "clause_label": "4. Usage Fees",
+        "page": 2,
+        "quote": "Usage of the Northwind API is billed monthly in arrears on a graduated tier basis"
+      }
+    }
+  ],
+  "prepaid_commit": {
+    "amount_cents": 100000,
+    "valid_from": "2026-01-01",
+    "valid_to": "2026-12-31",
+    "applies_to": "metered_usage_only",
+    "source": {
+      "clause_label": "5. Prepaid Commitment",
+      "page": 2,
+      "quote": "a prepaid credit of $1,000 valid for twelve (12) months, applicable to metered usage only"
+    }
+  }
+}

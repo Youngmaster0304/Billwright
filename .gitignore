@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+.env
+.env.local
+.env.*.local
+storage/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+npm-debug.log*
+samples/generated/
