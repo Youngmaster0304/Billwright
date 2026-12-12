@@ -178,9 +178,6 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">{data.contract.customerName}</h1>
-          <p className="mt-1 text-xs text-muted">
-            Plan v{data.latestPlan?.version ?? "—"} · Stripe customer {data.contract.stripeCustomerId ?? "not provisioned"}
-          </p>
         </div>
         <div className="flex items-center gap-2">
           <StatusBadge status={data.contract.status} />
