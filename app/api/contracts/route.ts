@@ -65,8 +65,10 @@ export async function POST(req: Request) {
       : path.join(process.cwd(), "storage", "pdfs");
     const pdfDiskPath = path.join(pdfDir, `${id}.pdf`);
     const pdfPath = isVercel ? pdfDiskPath : path.join("storage", "pdfs", `${id}.pdf`);
-    await fs.mkdir(pdfDir, { recursive: true });
-    await fs.writeFile(pdfDiskPath, buffer);
+    if (!isVercel) {
+      await fs.mkdir(pdfDir, { recursive: true });
+      await fs.writeFile(pdfDiskPath, buffer);
+    }
 
     const [vendor] = await db
       .insert(vendors)
@@ -81,6 +83,7 @@ export async function POST(req: Request) {
         customerName: "Pending extraction",
         status: "uploaded",
         pdfPath,
+        pdfBase64: buffer.toString("base64"),
         portalToken: randomBytes(16).toString("hex"),
       })
       .returning();

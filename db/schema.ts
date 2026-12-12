@@ -23,6 +23,7 @@ export const contracts = pgTable(
     customerName: text("customer_name").notNull(),
     status: text("status").notNull().default("uploaded"),
     pdfPath: text("pdf_path"),
+    pdfBase64: text("pdf_base64"),
     stripeCustomerId: text("stripe_customer_id"),
     testClockId: text("test_clock_id"),
     scheduleId: text("schedule_id"),

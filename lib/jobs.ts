@@ -62,12 +62,19 @@ export async function processExtraction(jobId: string, contractId: string): Prom
     const db = getDb();
     const contract = await db.query.contracts.findFirst({ where: eq(contracts.id, contractId) });
     if (!contract) throw new Error("Contract not found");
-    if (!contract.pdfPath) throw new Error("Contract has no PDF on disk");
+    let pdfBytes: Uint8Array;
+    if (contract.pdfBase64) {
+      pdfBytes = new Uint8Array(Buffer.from(contract.pdfBase64, "base64"));
+    } else if (contract.pdfPath) {
+      const pdfPath = path.isAbsolute(contract.pdfPath)
+        ? contract.pdfPath
+        : path.join(process.cwd(), ...contract.pdfPath.replace(/\\/g, "/").split("/"));
+      pdfBytes = new Uint8Array(await fs.readFile(pdfPath));
+    } else {
+      throw new Error("Contract has no PDF");
+    }
 
-    const pdfPath = path.isAbsolute(contract.pdfPath)
-      ? contract.pdfPath
-      : path.join(process.cwd(), ...contract.pdfPath.replace(/\\/g, "/").split("/"));
-    const pages = await extractPdfPages(new Uint8Array(await fs.readFile(pdfPath)));
+    const pages = await extractPdfPages(pdfBytes);
     if (pages.length === 0) throw new Error("PDF contains no readable text");
     const { clauses: rawClauses, strategy } = splitClauses(pages);
     if (rawClauses.length === 0) throw new Error("No clauses could be derived from the PDF");
