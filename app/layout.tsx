@@ -35,9 +35,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </header>
           <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">{children}</main>
-          <footer className="mx-auto max-w-[1400px] px-4 pb-8 pt-2 text-xs text-muted sm:px-6">
-            Test mode only. Money is computed in code, never by the model.
-          </footer>
         </div>
       </body>
     </html>
