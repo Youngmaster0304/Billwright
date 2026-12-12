@@ -64,7 +64,9 @@ export async function processExtraction(jobId: string, contractId: string): Prom
     if (!contract) throw new Error("Contract not found");
     if (!contract.pdfPath) throw new Error("Contract has no PDF on disk");
 
-    const pdfPath = path.join(process.cwd(), contract.pdfPath);
+    const pdfPath = path.isAbsolute(contract.pdfPath)
+      ? contract.pdfPath
+      : path.join(process.cwd(), contract.pdfPath);
     const pages = await extractPdfPages(new Uint8Array(await fs.readFile(pdfPath)));
     if (pages.length === 0) throw new Error("PDF contains no readable text");
     const { clauses: rawClauses, strategy } = splitClauses(pages);

@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { contracts } from "@/db/schema";
@@ -6,6 +7,7 @@ import { createJob, processSimulation } from "@/lib/jobs";
 import { SimulateSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
+export const maxDuration = 300;
 
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   return withRoute(async () => {
@@ -17,7 +19,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     if (!contract.pdfPath) throw new ApiError(409, "Contract has no PDF");
 
     const jobId = await createJob("simulate", id);
-    processSimulation(jobId, id, body.injectError ?? null);
+    after(() => processSimulation(jobId, id, body.injectError ?? null));
     return jsonOk({ jobId }, 202);
   });
 }

@@ -1,6 +1,8 @@
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
+import { after } from "next/server";
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { billingPlans, contracts, simulations, vendors } from "@/db/schema";
@@ -8,6 +10,7 @@ import { ApiError, jsonOk, withRoute } from "@/lib/http";
 import { createJob, processExtraction } from "@/lib/jobs";
 
 export const runtime = "nodejs";
+export const maxDuration = 300;
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
@@ -56,9 +59,14 @@ export async function POST(req: Request) {
 
     const db = getDb();
     const id = crypto.randomUUID();
-    const pdfPath = path.join("storage", "pdfs", `${id}.pdf`);
-    await fs.mkdir(path.join(process.cwd(), "storage", "pdfs"), { recursive: true });
-    await fs.writeFile(path.join(process.cwd(), pdfPath), buffer);
+    const isVercel = Boolean(process.env.VERCEL);
+    const pdfDir = isVercel
+      ? path.join(os.tmpdir(), "billwright-pdfs")
+      : path.join(process.cwd(), "storage", "pdfs");
+    const pdfDiskPath = path.join(pdfDir, `${id}.pdf`);
+    const pdfPath = isVercel ? pdfDiskPath : path.join("storage", "pdfs", `${id}.pdf`);
+    await fs.mkdir(pdfDir, { recursive: true });
+    await fs.writeFile(pdfDiskPath, buffer);
 
     const [vendor] = await db
       .insert(vendors)
@@ -78,7 +86,7 @@ export async function POST(req: Request) {
       .returning();
 
     const jobId = await createJob("extract", contract!.id);
-    processExtraction(jobId, contract!.id);
+    after(() => processExtraction(jobId, contract!.id));
 
     return jsonOk({ id: contract!.id, jobId }, 201);
   });

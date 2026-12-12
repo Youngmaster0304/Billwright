@@ -6,7 +6,15 @@ let pool: Pool | null = null;
 
 export function getPool(): Pool {
   if (!pool) {
-    pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    const connectionString = process.env.DATABASE_URL ?? "";
+    const needsSsl =
+      connectionString.includes("render.com") ||
+      connectionString.includes("neon.tech") ||
+      connectionString.includes("sslmode=require");
+    pool = new Pool({
+      connectionString,
+      ...(needsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+    });
   }
   return pool;
 }

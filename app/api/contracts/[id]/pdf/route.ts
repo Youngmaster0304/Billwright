@@ -13,7 +13,10 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     const db = getDb();
     const contract = await db.query.contracts.findFirst({ where: eq(contracts.id, id) });
     if (!contract?.pdfPath) throw new ApiError(404, "PDF not found");
-    const data = await fs.readFile(path.join(process.cwd(), contract.pdfPath));
+    const resolvedPath = path.isAbsolute(contract.pdfPath)
+      ? contract.pdfPath
+      : path.join(process.cwd(), contract.pdfPath);
+    const data = await fs.readFile(resolvedPath);
     return new Response(new Uint8Array(data), {
       headers: {
         "content-type": "application/pdf",
